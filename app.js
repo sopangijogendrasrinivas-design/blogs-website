@@ -38,6 +38,7 @@ const DEFAULT_POSTS = [
 // State Management
 let posts = [];
 let currentCategory = "all";
+let searchQuery = "";
 
 // DOM Elements
 const postGrid = document.getElementById("post-grid");
@@ -112,12 +113,25 @@ function renderPosts(filteredPosts) {
     });
 }
 
-// Filter posts by category
+// Filter posts by category and search query
 function filterPosts() {
     let filtered = posts;
+    
+    // Category check
     if (currentCategory !== "all") {
-        filtered = posts.filter(post => post.category.toLowerCase() === currentCategory.toLowerCase());
+        filtered = filtered.filter(post => post.category.toLowerCase() === currentCategory.toLowerCase());
     }
+    
+    // Search query check
+    if (searchQuery.trim() !== "") {
+        const query = searchQuery.toLowerCase().trim();
+        filtered = filtered.filter(post => 
+            post.title.toLowerCase().includes(query) || 
+            post.excerpt.toLowerCase().includes(query) ||
+            post.author.toLowerCase().includes(query)
+        );
+    }
+    
     renderPosts(filtered);
 }
 
@@ -140,9 +154,44 @@ function setupTabs() {
     });
 }
 
+// Setup Search listener
+function setupSearch() {
+    const searchInput = document.getElementById("search-input");
+    if (!searchInput) return;
+    
+    searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        filterPosts();
+    });
+}
+
+// Setup Theme Toggling
+function setupTheme() {
+    const themeToggle = document.getElementById("theme-toggle");
+    if (!themeToggle) return;
+    
+    const storedTheme = localStorage.getItem("chronicle_theme");
+    const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    
+    if (storedTheme === "dark" || (!storedTheme && systemPrefersDark)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+        document.documentElement.setAttribute("data-theme", "light");
+    }
+    
+    themeToggle.addEventListener("click", () => {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("chronicle_theme", newTheme);
+    });
+}
+
 // App Initialization
 document.addEventListener("DOMContentLoaded", () => {
     initializePosts();
     filterPosts();
     setupTabs();
+    setupSearch();
+    setupTheme();
 });
