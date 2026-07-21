@@ -187,6 +187,111 @@ function setupTheme() {
     });
 }
 
+// Setup Create Post Dialog
+function setupDialog() {
+    const btnNewPost = document.getElementById("btn-new-post");
+    const newPostDialog = document.getElementById("new-post-dialog");
+    const closeDialog = document.getElementById("close-dialog");
+    const btnCancel = document.getElementById("btn-cancel");
+    const newPostForm = document.getElementById("new-post-form");
+    
+    if (!newPostDialog || !newPostForm) return;
+
+    // Show Dialog
+    if (btnNewPost) {
+        btnNewPost.addEventListener("click", () => {
+            newPostDialog.showModal();
+        });
+    }
+
+    // Close Dialog helper
+    const hideDialog = () => {
+        newPostForm.reset();
+        newPostDialog.close();
+    };
+
+    if (closeDialog) {
+        closeDialog.addEventListener("click", hideDialog);
+    }
+    
+    if (btnCancel) {
+        btnCancel.addEventListener("click", hideDialog);
+    }
+
+    // Close on clicking backdrop
+    newPostDialog.addEventListener("click", (e) => {
+        const rect = newPostDialog.getBoundingClientRect();
+        const isInDialog = (rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX && e.clientX <= rect.left + rect.width);
+        if (!isInDialog) {
+            hideDialog();
+        }
+    });
+
+    // Handle Form Submit
+    newPostForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        
+        const title = document.getElementById("post-title").value.trim();
+        const category = document.getElementById("post-category").value;
+        const author = document.getElementById("post-author").value.trim();
+        const excerpt = document.getElementById("post-excerpt").value.trim();
+        const content = document.getElementById("post-content").value.trim();
+        
+        if (!title || !author || !excerpt || !content) return;
+
+        // Generate SVG background with random gradient colors for beautiful visual representation
+        const colors = [
+            ["#ec4899", "#f43f5e"], // pink to rose
+            ["#8b5cf6", "#ec4899"], // violet to pink
+            ["#3b82f6", "#1d4ed8"], // blue to dark blue
+            ["#10b981", "#047857"], // emerald to dark emerald
+            ["#f59e0b", "#d97706"]  // amber to dark amber
+        ];
+        const randomGradient = colors[Math.floor(Math.random() * colors.length)];
+        const svgUrl = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:${encodeURIComponent(randomGradient[0])};stop-opacity:1' /><stop offset='100%' style='stop-color:${encodeURIComponent(randomGradient[1])};stop-opacity:1' /></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/><circle cx='400' cy='250' r='100' fill='%23ffffff' opacity='0.15'/></svg>`;
+
+        // Calculate approximate read time (average 200 words per minute)
+        const wordCount = content.split(/\s+/).length;
+        const readTimeMinutes = Math.max(1, Math.round(wordCount / 200));
+        const readTime = `${readTimeMinutes} min read`;
+
+        const newPost = {
+            id: Date.now(),
+            title,
+            excerpt,
+            content,
+            category,
+            author,
+            date: new Date().toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }),
+            readTime,
+            imageUrl: svgUrl
+        };
+
+        // Add to state and save to local storage
+        posts.unshift(newPost);
+        localStorage.setItem("chronicle_posts", JSON.stringify(posts));
+        
+        // Reset category filter to view the new post
+        currentCategory = "all";
+        
+        // Update Active state of Category tabs UI
+        if (categoryTabs) {
+            categoryTabs.querySelectorAll(".tab").forEach(tab => {
+                if (tab.dataset.category === "all") {
+                    tab.classList.add("active");
+                } else {
+                    tab.classList.remove("active");
+                }
+            });
+        }
+
+        // Re-filter and render
+        filterPosts();
+        hideDialog();
+    });
+}
+
 // App Initialization
 document.addEventListener("DOMContentLoaded", () => {
     initializePosts();
@@ -194,4 +299,5 @@ document.addEventListener("DOMContentLoaded", () => {
     setupTabs();
     setupSearch();
     setupTheme();
+    setupDialog();
 });

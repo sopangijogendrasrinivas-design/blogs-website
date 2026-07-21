@@ -59,6 +59,52 @@
         </section>
     </main>
 
+    <!-- New Post Dialog Modal -->
+    <dialog id="new-post-dialog" class="dialog-modal">
+        <div class="modal-header">
+            <h2>Write a New Story</h2>
+            <button id="close-dialog" class="btn-icon" aria-label="Close dialog">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <form id="new-post-form" class="modal-form">
+            <div class="form-group">
+                <label for="post-title">Title</label>
+                <input type="text" id="post-title" required placeholder="Enter a catchy title...">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="post-category">Category</label>
+                    <select id="post-category" required>
+                        <option value="technology">Technology</option>
+                        <option value="design">Design</option>
+                        <option value="lifestyle">Lifestyle</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="post-author">Author Name</label>
+                    <input type="text" id="post-author" required placeholder="Your name...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="post-excerpt">Short Excerpt</label>
+                <input type="text" id="post-excerpt" required placeholder="A brief summary of your post...">
+            </div>
+
+            <div class="form-group">
+                <label for="post-content">Story Content</label>
+                <textarea id="post-content" rows="6" required placeholder="Write your thoughts here..."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="btn-cancel" class="btn btn-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Publish Story</button>
+            </div>
+        </form>
+    </dialog>
+
     <!-- App JavaScript -->
     <script src="app.js"></script>
 </body>
