@@ -279,6 +279,17 @@ a {
     gap: 2rem;
 }
 
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* Blog Card */
 .post-card {
     background-color: var(--bg-secondary);
@@ -289,6 +300,7 @@ a {
     flex-direction: column;
     box-shadow: var(--card-shadow);
     transition: var(--transition-base);
+    animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .post-card:hover {
@@ -427,6 +439,17 @@ a {
     }
 }
 
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* Dialog Modal Styling */
 .dialog-modal {
     margin: auto;
@@ -440,6 +463,10 @@ a {
     padding: 2rem;
     outline: none;
     transition: var(--transition-base);
+}
+
+.dialog-modal[open] {
+    animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .dialog-modal::backdrop {
